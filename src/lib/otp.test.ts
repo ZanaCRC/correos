@@ -34,4 +34,12 @@ describe('extractCode', () => {
   it('prefiere el token de 6 dígitos junto a la palabra clave', () => {
     expect(extractCode('', 'Pedido 12 confirmado. Tu code es 884412 gracias')).toBe('884412');
   });
+
+  it('detecta un código alfanumérico junto a palabra clave', () => {
+    expect(extractCode('', 'Tu code de acceso es AB1234')).toBe('AB1234');
+  });
+
+  it('prefiere el código de 6 dígitos sobre un año cercano a la palabra clave', () => {
+    expect(extractCode('', 'En 2024 tu código de verificación es 553311')).toBe('553311');
+  });
 });

@@ -5,25 +5,23 @@ const KEYWORDS = [
   'pin', 'access code',
 ];
 
-// Tokens: 4-8 dígitos, o 6-8 alfanuméricos en mayúscula.
-const TOKEN_RE = /\b([0-9]{4,8}|[A-Z0-9]{6,8})\b/g;
-
 export function extractCode(subject: string, text: string): string | null {
   const haystack = `${subject ?? ''}\n${text ?? ''}`;
   const lower = haystack.toLowerCase();
 
-  const kwPositions: number[] = [];
+  const kwPositions: { start: number; end: number }[] = [];
   for (const kw of KEYWORDS) {
     let idx = lower.indexOf(kw);
     while (idx !== -1) {
-      kwPositions.push(idx);
+      kwPositions.push({ start: idx, end: idx + kw.length });
       idx = lower.indexOf(kw, idx + kw.length);
     }
   }
 
+  // Tokens: 4-8 dígitos, o 6-8 alfanuméricos en mayúscula.
+  const TOKEN_RE = /\b([0-9]{4,8}|[A-Z0-9]{6,8})\b/g;
   const candidates: { value: string; index: number; score: number }[] = [];
   let m: RegExpExecArray | null;
-  TOKEN_RE.lastIndex = 0;
   while ((m = TOKEN_RE.exec(haystack)) !== null) {
     const value = m[1];
     const index = m.index;
@@ -31,7 +29,9 @@ export function extractCode(subject: string, text: string): string | null {
     if (!isDigits && !/[0-9]/.test(value)) continue; // alfanum sin dígitos: descartar
 
     let nearest = Infinity;
-    for (const p of kwPositions) nearest = Math.min(nearest, Math.abs(p - index));
+    for (const k of kwPositions) {
+      nearest = Math.min(nearest, Math.abs(k.start - index), Math.abs(k.end - index));
+    }
 
     let score = 0;
     if (nearest <= 50) score += 100;
