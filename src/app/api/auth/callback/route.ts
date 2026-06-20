@@ -17,23 +17,28 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/?error=auth', request.url));
   }
 
-  const tokens = await exchangeCodeForToken(clientId, code, verifier);
+  try {
+    const tokens = await exchangeCodeForToken(clientId, code, verifier);
 
-  const meRes = await fetch(`${GRAPH_BASE}/me?$select=id,displayName,mail,userPrincipalName`, {
-    headers: { Authorization: `Bearer ${tokens.access_token}` },
-  });
-  const me = await meRes.json();
+    const meRes = await fetch(`${GRAPH_BASE}/me?$select=id,displayName,mail,userPrincipalName`, {
+      headers: { Authorization: `Bearer ${tokens.access_token}` },
+    });
+    if (!meRes.ok) throw new Error('profile fetch failed: ' + meRes.status);
+    const me = await meRes.json();
 
-  await store.upsertAccount({
-    id: me.id,
-    email: me.mail ?? me.userPrincipalName ?? '',
-    displayName: me.displayName ?? me.mail ?? 'Cuenta',
-    refreshToken: tokens.refresh_token ?? '',
-    addedAt: new Date().toISOString(),
-  });
+    await store.upsertAccount({
+      id: me.id,
+      email: me.mail ?? me.userPrincipalName ?? '',
+      displayName: me.displayName ?? me.mail ?? 'Cuenta',
+      refreshToken: tokens.refresh_token ?? '',
+      addedAt: new Date().toISOString(),
+    });
 
-  const res = NextResponse.redirect(new URL('/', request.url));
-  res.cookies.delete('pkce_verifier');
-  res.cookies.delete('oauth_state');
-  return res;
+    const res = NextResponse.redirect(new URL('/', request.url));
+    res.cookies.delete('pkce_verifier');
+    res.cookies.delete('oauth_state');
+    return res;
+  } catch {
+    return NextResponse.redirect(new URL('/?error=auth', request.url));
+  }
 }
