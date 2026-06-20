@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Correos Microsoft
 
-## Getting Started
+App local para leer correos de varias cuentas personales de Microsoft, con foco en códigos de verificación (OTP).
 
-First, run the development server:
+## Registro en Azure (una sola vez)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Entra a https://portal.azure.com → **Microsoft Entra ID** → **App registrations** → **New registration**.
+2. Nombre: el que quieras. **Supported account types:** "Personal Microsoft accounts only" (o la opción que incluye cuentas personales).
+3. **Redirect URI:** tipo *Web*, valor `http://localhost:3000/api/auth/callback`.
+4. Tras crear, copia el **Application (client) ID**.
+5. En **API permissions** → **Add a permission** → **Microsoft Graph** → **Delegated** → agrega `Mail.Read`, `offline_access`, `User.Read`.
+6. En **Authentication**, asegúrate de permitir el flujo de código (PKCE; no se necesita client secret).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuración local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copia `.env.local.example` a `.env.local` y pon tu `AZURE_CLIENT_ID`.
+2. Instala dependencias: `pnpm install`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Uso
 
-## Learn More
+1. `pnpm dev` y abre http://localhost:3000.
+2. Clic en **+ Agregar cuenta**, inicia sesión con una cuenta Microsoft y concede permisos.
+3. La cuenta queda guardada; repite para cada cuenta.
+4. Selecciona una cuenta en el combo para ver sus últimos correos (bandeja + no deseado). Los códigos detectados aparecen como badge; **Refrescar** vuelve a consultar.
 
-To learn more about Next.js, take a look at the following resources:
+## Tests
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`pnpm test`
