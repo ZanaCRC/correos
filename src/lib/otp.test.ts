@@ -42,4 +42,9 @@ describe('extractCode', () => {
   it('prefiere el código de 6 dígitos sobre un año cercano a la palabra clave', () => {
     expect(extractCode('', 'En 2024 tu código de verificación es 553311')).toBe('553311');
   });
+
+  it('no cuenta una palabra clave incrustada en otra palabra', () => {
+    // "code" aparece dentro de "encoded"; sin keyword real, un número de 4 dígitos sin contexto -> null
+    expect(extractCode('', 'El archivo fue encoded como 4521')).toBeNull();
+  });
 });

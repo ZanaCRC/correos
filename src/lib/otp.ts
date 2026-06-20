@@ -1,3 +1,7 @@
+function isWordChar(ch: string | undefined): boolean {
+  return ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
+}
+
 const KEYWORDS = [
   'codigo', 'código', 'code', 'verificacion', 'verificación',
   'verification', 'verify', 'otp', 'one-time', 'one time',
@@ -11,10 +15,13 @@ export function extractCode(subject: string, text: string): string | null {
 
   const kwPositions: { start: number; end: number }[] = [];
   for (const kw of KEYWORDS) {
+    const L = kw.length;
     let idx = lower.indexOf(kw);
     while (idx !== -1) {
-      kwPositions.push({ start: idx, end: idx + kw.length });
-      idx = lower.indexOf(kw, idx + kw.length);
+      if (!isWordChar(lower[idx - 1]) && !isWordChar(lower[idx + L])) {
+        kwPositions.push({ start: idx, end: idx + L });
+      }
+      idx = lower.indexOf(kw, idx + L);
     }
   }
 
