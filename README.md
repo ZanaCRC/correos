@@ -29,6 +29,12 @@ gratis). El Microsoft 365 Developer Program NO es necesario.
 3. La cuenta queda guardada; repite para cada cuenta.
 4. Selecciona una cuenta en el combo para ver sus últimos correos (bandeja + no deseado). Los códigos detectados se muestran resaltados con botón de copiar; **Refrescar** vuelve a consultar.
 
+## Inicio rápido y autoarranque (Windows)
+
+- **`iniciar.cmd`** (doble clic): instala dependencias y construye la primera vez, arranca la app y abre el navegador en http://localhost:3000. Deja esa ventana abierta mientras la uses.
+- **`instalar-autoarranque.cmd`** (doble clic): hace que la app arranque sola al encender la PC (ventana minimizada). Ejecútalo una vez, después de un primer `iniciar.cmd` correcto.
+- **`desinstalar-autoarranque.cmd`**: desactiva el autoarranque.
+
 ## Notas
 
 - El secreto de cliente **expira** (máx. 24 meses). Cuando caduque, crea uno nuevo en Azure y actualiza `AZURE_CLIENT_SECRET`.
