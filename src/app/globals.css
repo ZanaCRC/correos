@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Fuentes: referencian variables definidas en el <html> por next/font, asi que inline. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Colores: @theme normal -> emite las variables en :root Y genera utilidades. */
+@theme {
+  /* Navy-slate shell */
+  --color-ground: #0f1420;
+  --color-surface: #19202e;
+  --color-surface-2: #212a3b;
+  --color-line: #2a3344;
+
+  /* Ink */
+  --color-text: #e7eaf2;
+  --color-muted: #8b93a6;
+
+  /* Ambar = token/codigo (heroe). Indigo = acciones. */
+  --color-accent: #f6b53c;
+  --color-accent-2: #6e8bff;
+
+  /* Estados */
+  --color-danger: #ff7a85;
+  --color-danger-soft: #3a1f24;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ground);
+  color: var(--color-text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glow sutil del codigo: lo precioso y efimero brilla un poco. */
+.code-glow {
+  text-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+/* Foco visible y consistente */
+:focus-visible {
+  outline: 2px solid var(--color-accent-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Scrollbar discreta a tono */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
