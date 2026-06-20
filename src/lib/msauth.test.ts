@@ -26,5 +26,6 @@ describe('msauth', () => {
     expect(url.searchParams.get('state')).toBe('state-xyz');
     expect(url.searchParams.get('scope')).toBe(SCOPES.join(' '));
     expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:3000/api/auth/callback');
+    expect(url.searchParams.get('prompt')).toBe('select_account');
   });
 });

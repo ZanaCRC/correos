@@ -12,7 +12,7 @@ vi.mock('./store', () => ({
   },
 }));
 
-import { exchangeCodeForToken, refreshAccessToken, getAccessToken } from './token';
+import { exchangeCodeForToken, refreshAccessToken, getAccessToken, requireClientId } from './token';
 
 function mockFetchOnce(body: unknown, ok = true, status = 200) {
   return vi.fn().mockResolvedValue({
@@ -25,6 +25,7 @@ function mockFetchOnce(body: unknown, ok = true, status = 200) {
 
 beforeEach(() => {
   process.env.AZURE_CLIENT_ID = 'client-123';
+  delete process.env.AZURE_CLIENT_SECRET;
   accounts.clear();
 });
 afterEach(() => {
@@ -32,6 +33,11 @@ afterEach(() => {
 });
 
 describe('token service', () => {
+  it('requireClientId lanza si AZURE_CLIENT_ID no está definido', () => {
+    delete process.env.AZURE_CLIENT_ID;
+    expect(() => requireClientId()).toThrow(/AZURE_CLIENT_ID/);
+  });
+
   it('exchangeCodeForToken hace POST al endpoint de token', async () => {
     const fetchMock = mockFetchOnce({ access_token: 'at', refresh_token: 'rt', expires_in: 3600 });
     vi.stubGlobal('fetch', fetchMock);
@@ -42,6 +48,18 @@ describe('token service', () => {
     expect(opts.method).toBe('POST');
     expect(String(opts.body)).toContain('grant_type=authorization_code');
     expect(String(opts.body)).toContain('code_verifier=the-verifier');
+    expect(String(opts.body)).not.toContain('client_secret');
+  });
+
+  it('incluye client_secret cuando AZURE_CLIENT_SECRET está definido', async () => {
+    process.env.AZURE_CLIENT_SECRET = 'super-secret';
+    const fetchMock = mockFetchOnce({ access_token: 'at', refresh_token: 'rt', expires_in: 3600 });
+    vi.stubGlobal('fetch', fetchMock);
+    await exchangeCodeForToken('client-123', 'the-code', 'the-verifier');
+    expect(String(fetchMock.mock.calls[0][1].body)).toContain('client_secret=super-secret');
+    fetchMock.mockClear();
+    await refreshAccessToken('client-123', 'rt');
+    expect(String(fetchMock.mock.calls[0][1].body)).toContain('client_secret=super-secret');
   });
 
   it('refreshAccessToken lanza error en respuesta no-ok', async () => {

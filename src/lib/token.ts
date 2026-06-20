@@ -13,6 +13,15 @@ export function requireClientId(): string {
   return id;
 }
 
+// Las apps registradas como plataforma "Web" en Azure son clientes confidenciales
+// y Microsoft exige client_secret al canjear el código (AADSTS70002). Si la app se
+// registra como cliente público, AZURE_CLIENT_SECRET queda sin definir y se usa solo PKCE.
+function applyClientSecret(body: URLSearchParams): URLSearchParams {
+  const secret = process.env.AZURE_CLIENT_SECRET;
+  if (secret) body.set('client_secret', secret);
+  return body;
+}
+
 async function postToken(body: URLSearchParams, label: string): Promise<TokenResponse> {
   const res = await fetch(`${AUTH_BASE}/token`, {
     method: 'POST',
@@ -27,26 +36,26 @@ async function postToken(body: URLSearchParams, label: string): Promise<TokenRes
 
 export function exchangeCodeForToken(clientId: string, code: string, verifier: string): Promise<TokenResponse> {
   return postToken(
-    new URLSearchParams({
+    applyClientSecret(new URLSearchParams({
       client_id: clientId,
       grant_type: 'authorization_code',
       code,
       redirect_uri: REDIRECT_URI,
       code_verifier: verifier,
       scope: SCOPES.join(' '),
-    }),
+    })),
     'exchange',
   );
 }
 
 export function refreshAccessToken(clientId: string, refreshToken: string): Promise<TokenResponse> {
   return postToken(
-    new URLSearchParams({
+    applyClientSecret(new URLSearchParams({
       client_id: clientId,
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
       scope: SCOPES.join(' '),
-    }),
+    })),
     'refresh',
   );
 }

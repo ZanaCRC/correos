@@ -27,6 +27,9 @@ export function buildAuthorizeUrl(clientId: string, state: string, challenge: st
     state,
     code_challenge: challenge,
     code_challenge_method: 'S256',
+    // Fuerza el selector de cuenta: sin esto, Microsoft reusa la sesion activa (SSO)
+    // y no deja agregar una cuenta distinta.
+    prompt: 'select_account',
   });
   return `${AUTH_BASE}/authorize?${params.toString()}`;
 }
